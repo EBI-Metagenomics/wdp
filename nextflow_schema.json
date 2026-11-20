@@ -84,6 +84,18 @@
                     "minimum": 1,
                     "description": "Maximum number of genomes per GUNC_RUN call. No codon-table grouping needed (unlike CheckM2) -- genomes are split into chunks of this size directly.",
                     "fa_icon": "fas fa-layer-group"
+                },
+                "qc_gate": {
+                    "type": "string",
+                    "default": "80_5",
+                    "enum": ["80_5", "qs50", "qs80"],
+                    "description": "Which genomes go on to clustering. '80_5': completeness >= 80 and contamination < 5. 'qs50' / 'qs80': completeness - 5 x contamination >= 50 / 80, with contamination <= 5. GUNC is applied on top unless --skip_gunc is set.",
+                    "fa_icon": "fas fa-filter"
+                },
+                "skip_gunc": {
+                    "type": "boolean",
+                    "description": "Don't run GUNC. The QC gate then uses CheckM2 alone, and --gunc_db isn't needed.",
+                    "fa_icon": "fas fa-forward"
                 }
             }
         },

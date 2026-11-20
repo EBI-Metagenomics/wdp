@@ -82,6 +82,13 @@ workflow PIPELINE_INITIALISATION {
     )
 
     //
+    // GUNC needs its database unless it is skipped
+    //
+    if (!params.skip_gunc && !params.gunc_db) {
+        error("--gunc_db is required unless --skip_gunc is set.")
+    }
+
+    //
     // Create channel from input file provided through params.input
     //
 

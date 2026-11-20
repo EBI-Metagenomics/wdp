@@ -47,6 +47,8 @@ workflow EBIMETAGENOMICS_WDP {
         params.checkm2_chunk_size,
         params.gunc_db,
         params.gunc_chunk_size,
+        params.qc_gate,
+        params.skip_gunc,
     )
     emit:
     multiqc_report = WDP.out.multiqc_report // channel: /path/to/multiqc_report.html

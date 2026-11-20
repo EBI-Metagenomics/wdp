@@ -32,6 +32,8 @@ workflow WDP {
     checkm2_chunk_size
     gunc_db
     gunc_chunk_size
+    qc_gate
+    skip_gunc
 
     main:
 
@@ -48,7 +50,9 @@ workflow WDP {
         checkm2_db,
         checkm2_chunk_size,
         gunc_db,
-        gunc_chunk_size
+        gunc_chunk_size,
+        qc_gate,
+        skip_gunc
     )
     ch_versions = ch_versions.mix(GENOME_QC.out.versions)
 
