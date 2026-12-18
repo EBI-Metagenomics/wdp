@@ -6,10 +6,10 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - conda-forge::git
-  - conda-forge::python
-  - conda-forge::pip
-  - conda-forge::procps-ng
+  - conda-forge::git=2.55.0
+  - conda-forge::python=3.14.7
+  - conda-forge::pip=26.2.1
+  - conda-forge::procps-ng=4.0.6
   - bioconda::sketchlib=0.4.1
   - pip:
       - git+https://github.com/johannahelene/gemsparcl@078c47dbbc1a45f7ab2532666da13f4f2aaab6b8

@@ -27,7 +27,7 @@ input:
         pattern: "*.fasta.gz"
   - - model_dir:
         type: directory
-        description: Directory containing gTranslate's unpacked GTDB r232 classifier model files, from GTRANSLATE_DOWNLOADMODELS
+        description: Directory containing gTranslate's unpacked GTDB classifier model files (.pkl.gz), given with --gtranslate_model_path
 output:
   translation_table_summary:
     - - meta:

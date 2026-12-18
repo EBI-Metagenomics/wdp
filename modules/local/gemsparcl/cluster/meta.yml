@@ -14,7 +14,7 @@ tools:
       documentation: https://github.com/johannahelene/gemsparcl
       licence: []
 input:
-  - - rfile:
+  - - genomes_file:
         type: file
         description: |
           TSV of genome_id<TAB>path, one row per genome to cluster (no header, '#'-comments
