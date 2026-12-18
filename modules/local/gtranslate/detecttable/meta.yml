@@ -1,5 +1,5 @@
 name: gtranslate_detecttable
-description: Predict the genetic translation table (4 or 11) used by each prokaryotic genome in a batch, using gTranslate's pre-trained classifier models
+description: Predict the genetic translation table (4, 11 or 25) used by each prokaryotic genome in a batch, using gTranslate's pre-trained classifier models
 keywords:
   - codon table
   - genetic code
@@ -39,8 +39,20 @@ output:
           description: |
             Per-genome predicted translation table summary. Columns include user_genome
             (bare accession, matches the input fasta's basename with .fasta.gz stripped) and
-            best_tln_table (the predicted table, 4 or 11).
+            best_tln_table (the predicted table: 4, 11 or 25).
           pattern: "*.translation_table_summary.tsv"
+  failed_genomes:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information, e.g. [ id:'gtranslate_batch' ]
+      - "results/predict/${meta.id}.failed_genomes.tsv":
+          type: file
+          description: |
+            Genomes gTranslate skipped, e.g. because Prodigal could not call genes on them.
+            No header; two columns: genome id and the reason it was skipped. Empty when no
+            genome was skipped. Skipped genomes are not in translation_table_summary.
+          pattern: "*.failed_genomes.tsv"
   versions:
     - - ${task.process}:
           type: string

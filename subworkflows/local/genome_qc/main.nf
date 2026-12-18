@@ -34,10 +34,18 @@ workflow GENOME_QC {
         gtranslate_chunk_size
     )
 
-    ch_all_genomes = CODON_TABLE_RESOLUTION.out.genomes_with_table
+    // Genomes gTranslate skipped have no table for CheckM2 and fail QC anyway,
+    // so they skip CheckM2 and GUNC.
+    ch_branched_table = CODON_TABLE_RESOLUTION.out.genomes_with_table
+        .branch { meta, fasta ->
+            gtranslate_failed: meta.gtranslate_failed != null
+            with_table:        true
+        }
+
+    ch_genomes_to_qc = ch_branched_table.with_table
 
     // CheckM2: group by resolved table (mandatory -- --ttable is whole-invocation), then chunk
-    ch_checkm2_in = ch_all_genomes
+    ch_checkm2_in = ch_genomes_to_qc
         .map { meta, fasta -> [meta.ttable, meta, fasta] }   // [meta, fasta] -> [table, meta, fasta]
         .groupTuple()                                        // group by table: [table, [meta...], [fasta...]]
         .flatMap { table, metas, fastas ->
@@ -64,7 +72,7 @@ workflow GENOME_QC {
         .map { row -> [row.Name, row.Completeness as Double, row.Contamination as Double] }
 
     // GUNC: flat chunking (no codon-table grouping needed)
-    ch_gunc_in = ch_all_genomes
+    ch_gunc_in = ch_genomes_to_qc
         .toList()
         .flatMap { entries ->
             entries
@@ -94,7 +102,7 @@ workflow GENOME_QC {
         .flatMap { meta, tsv -> tsv.splitCsv(header: true, sep: '\t') }
         .map { row -> [row.genome, row.gunc_contaminated == 'true', row.gunc_excluded == 'true'] }
 
-    ch_genomes_with_qc = ch_all_genomes
+    ch_genomes_qc_done = ch_genomes_to_qc
         .map { meta, fasta -> [meta.id, meta, fasta] }
         .join(ch_checkm2_per_genome, failOnMismatch: true)
         .join(ch_gunc_per_genome, failOnMismatch: true)
@@ -121,12 +129,31 @@ workflow GENOME_QC {
             ], fasta ]
         }
 
+    // Genomes gTranslate skipped: no QC values, passes_qc false
+    ch_genomes_qc_skipped = ch_branched_table.gtranslate_failed
+        .map { meta, fasta ->
+            [ meta + [
+                completeness: null,
+                contamination: null,
+                passes_qc_80_5: null,
+                quality_score: null,
+                qs50: null,
+                qs80: null,
+                gunc_contaminated: null,
+                passes_qc: false
+            ], fasta ]
+        }
+
+    ch_genomes_with_qc = ch_genomes_qc_done.mix(ch_genomes_qc_skipped)
+
     ch_genomes_passing_qc = ch_genomes_with_qc.filter { meta, fasta -> meta.passes_qc }
 
     emit:
     genomes_with_qc    = ch_genomes_with_qc    // channel: [ meta (+completeness/contamination/
                                                //           passes_qc_80_5/quality_score/qs50/qs80/
                                                //           gunc_contaminated/passes_qc), fasta ]
+                                               //   one per samplesheet genome; QC values null if
+                                               //   gTranslate skipped it
     genomes_passing_qc = ch_genomes_passing_qc // channel: same shape, filtered to passes_qc==true
     versions           = ch_versions
 }

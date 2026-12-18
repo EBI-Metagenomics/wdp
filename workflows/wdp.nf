@@ -58,12 +58,14 @@ workflow WDP {
     GEMSPARCL_CLUSTERING(GENOME_QC.out.genomes_passing_qc)
 
     // Combined summary genome QC output: one row per genome, prefix -> resolved
-    // codon table + CheckM2/GUNC QC metrics + the final combined passes_qc decision. 
+    // codon table + CheckM2/GUNC QC metrics + the final combined passes_qc decision.
+    // gtranslate_failed: gTranslate's reason for skipping the genome (QC values then empty).
     GENOME_QC.out.genomes_with_qc
         .map { meta, assembly ->
             [
                 meta.id,
                 meta.ttable,
+                meta.gtranslate_failed,
                 meta.completeness,
                 meta.contamination,
                 meta.passes_qc_80_5,
@@ -72,7 +74,7 @@ workflow WDP {
                 meta.qs80,
                 meta.gunc_contaminated,
                 meta.passes_qc
-            ].join('\t')
+            ].collect { value -> value == null ? '' : value }.join('\t')
         }
         .collectFile(
             name: 'genome_qc_summary.tsv',
@@ -82,6 +84,7 @@ workflow WDP {
             seed: [
                 'prefix',
                 'ttable',
+                'gtranslate_failed',
                 'completeness',
                 'contamination',
                 'passes_qc_80_5',

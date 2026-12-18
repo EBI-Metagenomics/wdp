@@ -1,7 +1,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/environment-schema.json
+#
+# Same packages as the container (EBI-Metagenomics/containers gtranslate/0.0.7).
+# Bioconda's gtdb-gtranslate doesn't install Prodigal; procps-ng provides `ps` for Nextflow.
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  - bioconda::gtdb-gtranslate=0.0.4
-  - bioconda::prodigal=2.6.2
+  - bioconda::gtdb-gtranslate=0.0.7
+  - bioconda::prodigal=2.6.3
+  - conda-forge::procps-ng=4.0.6
